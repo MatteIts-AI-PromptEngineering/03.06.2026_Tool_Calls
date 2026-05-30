@@ -35,11 +35,11 @@ class OllamaClient:
         res = self.client.chat(
             model=self.client_model,
             messages=messages,
+            tools=tools,
             options={
                 "top_p": self.top_p,
                 "temperature": self.temperature,
-                "tools": tools
             }
         )
 
-        return res.message.content
+        return res.message

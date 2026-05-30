@@ -1,22 +1,35 @@
 from typing import Optional
 from src.persistance.db_manager.DbManger import DBManager
 
+VALID_STATUSES = ("Resolved", "Cancelled", "On Hold", "Disputed", "In Process")
+
 def get_not_shipped_orders(
-        query: Optional[str] = None
-) -> Optional[dict]:
+        status: Optional[str] = None
+) -> list[dict] | dict:
     """
+    Restituisce gli ordini non spediti, con filtro opzionale per stato.
+
     Args:
-         query [default None]
+        status: stato da filtrare (opzionale). Valori: "Resolved", "Cancelled", "On Hold", "Disputed", "In Process"
 
-    Return:
-        Dict[product_code: str, status: str]
+    Returns:
+        Lista di dict con chiavi: product_code, status
     """
+    try:
+        if status is not None and status not in VALID_STATUSES:
+            raise ValueError(f"status must be one of {VALID_STATUSES}")
 
-    db = DBManager().get_instance()
+        db = DBManager.get_instance()
 
-    _query = 'SELECT PRODUCTCODE, STATUS FROM sales_data WHERE STATUS != Shipped ' + query
+        if status:
+            _query = "SELECT PRODUCTCODE, STATUS FROM sales_data WHERE STATUS = ?"
+            return db.fetch(_query, [status])
+        else:
+            _query = "SELECT PRODUCTCODE, STATUS FROM sales_data WHERE STATUS != 'Shipped'"
+            return db.fetch(_query, [])
 
-    return db.fetch(_query, [])
+    except ValueError as e:
+        return {"state": "error", "message": str(e)}
 
 
 def tool_not_shipped_orders():
@@ -25,27 +38,26 @@ def tool_not_shipped_orders():
     'function': {
         'name': 'get_not_shipped_orders',
         'description': '''Get not shipped orders from sales data.
-        
-        Use this tool when the user whats to:
-        - Find the orders that is NOT shipped
+
+        Use this tool when the user wants to:
+        - Find the orders that are NOT shipped
         - Find the disputed orders
         - Find the orders in progress
         - Find the cancelled orders
-        
-        Returns: A list of orders with order_number and status
-        Notes: Return only the orders that are not shipped 
+
+        Returns: A list of orders with product_code and status.
+        Notes: Returns only orders that are not shipped.
         ''',
         'parameters': {
             'type': 'object',
             'properties': {
-                'query': {
+                'status': {
                     'type': 'string',
-                    'description': 'A query to filter the orders'
+                    'description': 'Filter by a specific status. Possible values: "Resolved", "Cancelled", "On Hold", "Disputed", "In Process". If not specified, returns all non-shipped orders.',
+                    'enum': ["Resolved", "Cancelled", "On Hold", "Disputed", "In Process"]
                 }
             },
-            'required': ['query']
-
+            'required': []
         }
-
     }
 }

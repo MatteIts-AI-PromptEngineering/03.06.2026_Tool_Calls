@@ -1,6 +1,6 @@
 # Ollama Configuration
 OLLAMA_HOST = "http://localhost:11434"
-CLIENT_MODEL = "qwen2.5-coder:7b"
+CLIENT_MODEL = "gpt-oss:120b-cloud"
 TOP_P = 0.2
 TEMPERATURE = 0.5
 

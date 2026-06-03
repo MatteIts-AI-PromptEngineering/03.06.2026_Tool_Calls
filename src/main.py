@@ -1,13 +1,22 @@
-from src.client.OllamaClient import OllamaClient
-from config import *
+from src.agent.jarvis import Jarvis
 
-cli = OllamaClient(
-    client_host=OLLAMA_HOST,
-    client_model=CLIENT_MODEL,
-    top_p=TOP_P,
-    temperature=TEMPERATURE
-)
 
-print(
-    cli.chat(messages=[{"role": "user", "content": "Hello!"}])
-)
+def main():
+    jarvis = Jarvis()
+    print(f"[{jarvis.name}] Online. Scrivi 'exit' per uscire.\n")
+
+    while True:
+        user_input = input("Tu: ").strip()
+
+        if not user_input:
+            continue
+        if user_input.lower() in ("exit", "quit", "q"):
+            print("Jarvis offline.")
+            break
+
+        response = jarvis.jarvis_chat(user_input)
+        print(f"Jarvis: {response}\n")
+
+
+if __name__ == "__main__":
+    main()
